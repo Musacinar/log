@@ -16,33 +16,10 @@
   </style>
 </head>
 <body>
-  <h1></h1>
-
  
-
   <script>
-    function gonder(veri) {
-      fetch('/api/visit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(veri)
-      }).catch(() => {});
-    }
-
-    if (!navigator.geolocation) {
-      gonder({ konumHata: 'tarayıcı desteklemiyor' });
-    } else {
-      // Tarayıcı kullanıcıdan konum izni isteyecek; izin verilmezse sadece IP bilgisi loglanır
-      navigator.geolocation.getCurrentPosition(
-        (pos) => gonder({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy
-        }),
-        (err) => gonder({ konumHata: err.code === 1 ? 'izin verilmedi' : 'konum alınamadı' }),
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-    }
+    fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .catch(() => {});
   </script>
 </body>
 </html>
