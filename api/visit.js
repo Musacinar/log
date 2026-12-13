@@ -13,19 +13,12 @@ module.exports = async (req, res) => {
   const country = h['x-vercel-ip-country'] || null;
   const ipKonum = city || country ? `${city || '?'}, ${country || '?'}` : 'bilinmiyor';
 
-  const { latitude, longitude, accuracy, konumHata } = req.body || {};
-  const hasGps = typeof latitude === 'number' && typeof longitude === 'number';
-  const cihazKonum = hasGps
-    ? `${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(accuracy)} m)\nhttps://maps.google.com/?q=${latitude},${longitude}`
-    : `alınamadı (${konumHata || 'bilinmiyor'})`;
-
   const zaman = new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
   const text =
     `🔔 Yeni ziyaret\n` +
     `🕒 ${zaman}\n` +
     `🌐 IP: ${ip}\n` +
-    `📍 IP konumu: ${ipKonum}\n` +
-    `📱 Cihaz konumu: ${cihazKonum}`;
+    `📍 Konum: ${ipKonum}`;
 
   console.log(text);
 
