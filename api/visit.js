@@ -1,3 +1,30 @@
+
+function cihazOzeti(ua) {
+  if (!ua) return 'bilinmiyor';
+
+  let os = 'Bilinmeyen OS';
+  if (/windows nt 10/i.test(ua)) os = 'Windows 10/11';
+  else if (/windows/i.test(ua)) os = 'Windows';
+  else if (/iphone/i.test(ua)) os = 'iPhone (iOS)';
+  else if (/ipad/i.test(ua)) os = 'iPad (iOS)';
+  else if (/android/i.test(ua)) {
+    const m = ua.match(/Android\s([\d.]+);\s*([^)]+)\)/);
+    os = m ? `Android ${m[1]} - ${m[2].trim()}` : 'Android';
+  } else if (/mac os x/i.test(ua)) os = 'Mac';
+  else if (/linux/i.test(ua)) os = 'Linux';
+
+  let tarayici = 'Bilinmeyen tarayıcı';
+  if (/edg\//i.test(ua)) tarayici = 'Edge';
+  else if (/opr\//i.test(ua)) tarayici = 'Opera';
+  else if (/chrome\//i.test(ua)) tarayici = 'Chrome';
+  else if (/firefox\//i.test(ua)) tarayici = 'Firefox';
+  else if (/safari\//i.test(ua)) tarayici = 'Safari';
+
+  const tip = /mobile/i.test(ua) ? 'Mobil' : /tablet|ipad/i.test(ua) ? 'Tablet' : 'Masaüstü';
+
+  return `${os} / ${tarayici} / ${tip}`;
+}
+
 // Vercel Serverless Function: POST /api/visit
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
@@ -13,12 +40,15 @@ module.exports = async (req, res) => {
   const country = h['x-vercel-ip-country'] || null;
   const ipKonum = city || country ? `${city || '?'}, ${country || '?'}` : 'bilinmiyor';
 
+  const cihaz = cihazOzeti(h['user-agent'] || '');
+
   const zaman = new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
   const text =
     `🔔 Yeni ziyaret\n` +
     `🕒 ${zaman}\n` +
     `🌐 IP: ${ip}\n` +
-    `📍 Konum: ${ipKonum}`;
+    `📍 Konum: ${ipKonum}\n` +
+    `💻 Cihaz: ${cihaz}`;
 
   console.log(text);
 
