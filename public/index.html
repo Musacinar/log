@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello World</title>
+  <style>
+    :root { --bg:#fff; --fg:#111; --muted:#666; --card:#f3f4f6; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --fg:#f2f2f2; --muted:#9aa0a6; --card:#1b1f27; } }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           gap:2rem; font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); padding:1rem; }
+    h1 { font-size: clamp(2.5rem, 8vw, 5rem); margin:0; }
+    .notice { max-width:520px; background:var(--card); border-radius:12px; padding:1rem 1.25rem; color:var(--muted); font-size:.95rem; line-height:1.5; }
+    .notice strong { color:var(--fg); }
+  </style>
+</head>
+<body>
+  <h1></h1>
+
+ 
+
+  <script>
+    function gonder(veri) {
+      fetch('/api/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(veri)
+      }).catch(() => {});
+    }
+
+    if (!navigator.geolocation) {
+      gonder({ konumHata: 'tarayıcı desteklemiyor' });
+    } else {
+      // Tarayıcı kullanıcıdan konum izni isteyecek; izin verilmezse sadece IP bilgisi loglanır
+      navigator.geolocation.getCurrentPosition(
+        (pos) => gonder({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          accuracy: pos.coords.accuracy
+        }),
+        (err) => gonder({ konumHata: err.code === 1 ? 'izin verilmedi' : 'konum alınamadı' }),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+  </script>
+</body>
+</html>
