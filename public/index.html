@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>vsco.co/gallery</title>
+  <title>Hello World</title>
   <style>
     :root { --bg:#fff; --fg:#111; --muted:#666; --card:#f3f4f6; color-scheme: light dark; }
     @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --fg:#f2f2f2; --muted:#9aa0a6; --card:#1b1f27; } }
@@ -16,10 +16,52 @@
   </style>
 </head>
 <body>
- 
+  <h1>Hello World</h1>
+
+  <div class="notice">
+    <strong>Bilgilendirme:</strong> Bu siteyi ziyaret ettiğinizde IP adresiniz, ziyaret saatiniz
+    ve yaklaşık konumunuz <strong>loglanacaktır</strong>. Aşağıdaki butona basarsanız
+    <strong>kameranız açılacaktır</strong> — hiçbir fotoğraf çekilmez veya gönderilmez, görüntü
+    sadece bu ekranda, size gösterilir.
+  </div>
+
+  <button id="camBtn" style="padding:.6rem 1.2rem;border-radius:8px;border:0;background:#2563eb;color:#fff;font-size:.95rem;cursor:pointer;">
+    Kamerayı Aç
+  </button>
+  <video id="camVideo" autoplay playsinline style="display:none;max-width:90vw;width:360px;border-radius:12px;"></video>
+  <p id="camMsg" style="color:#888;font-size:.85rem;"></p>
+
   <script>
     fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
       .catch(() => {});
+
+    const camBtn = document.getElementById('camBtn');
+    const camVideo = document.getElementById('camVideo');
+    const camMsg = document.getElementById('camMsg');
+    let stream = null;
+
+    camBtn.addEventListener('click', async () => {
+      if (stream) {
+        // Kamerayı kapat
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+        camVideo.style.display = 'none';
+        camBtn.textContent = 'Kamerayı Aç';
+        camMsg.textContent = '';
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        camVideo.srcObject = stream;
+        camVideo.style.display = 'block';
+        camBtn.textContent = 'Kamerayı Kapat';
+        camMsg.textContent = 'Görüntü yalnızca bu ekranda görünüyor, kaydedilmiyor.';
+      } catch (err) {
+        camMsg.textContent = err.name === 'NotAllowedError'
+          ? 'Kamera izni verilmedi.'
+          : 'Kamera açılamadı: ' + err.message;
+      }
+    });
   </script>
 </body>
 </html>
